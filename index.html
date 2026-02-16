@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Jeka Salgados Uauá Bahia | Encomendas para Festas e Eventos</title>
+    <meta name="description" content="Os melhores salgados de Uauá, Bahia! Encomende salgados para festas (25g) e médios (50g). Coxinha, bolinho de queijo, risoles e mais. Peça agora pelo WhatsApp!">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .bg-primary { background-color: #f20404; }
+        .text-primary { color: #e11d1d; }
+        .bg-secondary { background-color: #facc15; }
+        .text-secondary { color: #facc15; }
+        .btn-hover:hover { background-color: #be123c; transition: 0.3s; }
+        html { scroll-behavior: smooth; }
+
+        @keyframes pulse-red {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(242, 4, 4, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(242, 4, 4, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(242, 4, 4, 0); }
+        }
+        .cart-pulse { animation: pulse-red 2s infinite; }
+    </style>
+</head>
+<body class="bg-white font-sans text-gray-800 pb-20"> 
+
+    <header class="bg-primary text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center border-b-4 border-secondary">
+            <h1 class="text-2xl font-black tracking-tighter uppercase italic">
+                <i class="fa-solid fa-fire-alt mr-2 text-secondary"></i>Jeka Salgados
+            </h1>
+            <button onclick="toggleCart()" class="relative hidden sm:flex items-center gap-2 bg-white text-primary px-4 py-2 rounded-full font-bold shadow-md hover:bg-gray-100 transition">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span id="cart-count-top" class="bg-secondary text-gray-900 text-xs font-bold px-2 py-0.5 rounded-full ml-1">0</span>
+            </button>
+        </div>
+    </header>
+
+    <div id="floating-cart" class="fixed bottom-6 right-6 z-[60] transition-all transform scale-0">
+        <button onclick="toggleCart()" class="bg-primary text-white w-16 h-16 rounded-full shadow-2xl flex items-center justify-center border-4 border-secondary relative hover:scale-110 transition">
+            <i class="fa-solid fa-cart-shopping text-2xl"></i>
+            <span id="cart-count-float" class="absolute -top-1 -right-1 bg-secondary text-gray-900 text-xs font-black w-6 h-6 rounded-full flex items-center justify-center border-2 border-primary">0</span>
+        </button>
+    </div>
+
+    <section class="bg-secondary py-12">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl md:text-6xl font-black text-primary mb-4 drop-shadow-sm uppercase">Sabor que Incendeia!</h2>
+            <p class="text-lg md:text-xl text-red-900 font-medium mb-8 max-w-2xl mx-auto">Os melhores salgados de Uauá - BA. Crocantes por fora e suculentos por dentro.</p>
+            <a href="#cardapio" class="bg-primary text-white font-bold py-4 px-10 rounded-full shadow-xl btn-hover uppercase tracking-widest">Fazer Pedido</a>
+        </div>
+    </section>
+
+    <main id="cardapio" class="container mx-auto px-4 py-16">
+        <div class="flex items-center justify-center gap-4 mb-12">
+            <div class="h-1 bg-primary w-12 md:w-24"></div>
+            <h3 class="text-3xl font-black text-center text-gray-900 uppercase">Nosso Cardápio</h3>
+            <div class="h-1 bg-primary w-12 md:w-24"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="product-list"></div>
+    </main>
+
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-70 hidden z-[70] flex justify-center items-center">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 flex flex-col max-h-[95vh] border-4 border-primary">
+            
+            <div class="p-5 border-b-2 border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-black text-primary uppercase italic"><i class="fa-solid fa-list-check mr-2"></i>Seu Pedido</h3>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-red-500 text-3xl">&times;</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-grow" id="cart-items">
+                <p class="text-center text-gray-500 my-4 italic">O carrinho está pedindo recheio...</p>
+            </div>
+
+            <div class="p-5 border-t bg-gray-50">
+                <div class="flex justify-between items-center mb-6 p-3 bg-secondary rounded-lg">
+                    <span class="font-bold text-gray-900 uppercase">Total:</span>
+                    <span class="text-2xl font-black text-primary" id="cart-total">R$ 0,00</span>
+                </div>
+                
+                <form id="checkout-form" onsubmit="finalizeOrder(event)" class="space-y-4">
+                    <input type="text" id="customer-name" required class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-primary outline-none" placeholder="Seu Nome Completo">
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="flex flex-col">
+                            <label class="text-xs font-bold text-gray-500 uppercase ml-1">Data</label>
+                            <input type="date" id="delivery-date" required class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-primary outline-none text-sm">
+                        </div>
+                        <div class="flex flex-col">
+                            <label class="text-xs font-bold text-gray-500 uppercase ml-1">Hora da Entrega</label>
+                            <input type="time" id="delivery-time" required class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-primary outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <textarea id="customer-address" required rows="2" class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-primary outline-none" placeholder="Endereço de Entrega (Uauá-BA)"></textarea>
+                    
+                    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-black py-4 rounded-xl flex justify-center items-center gap-2 transition shadow-lg uppercase tracking-wider">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i> Finalizar no WhatsApp
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-primary text-white py-10 text-center border-t-8 border-secondary">
+        <div class="container mx-auto px-4">
+            <p class="font-black text-xl mb-2 italic">Jeka Salgados Uauá</p>
+            <p class="text-sm opacity-90 max-w-md mx-auto">Salgados fresquinhos para Uauá, Bahia.</p>
+        </div>
+    </footer>
+
+    <script>
+        const WHATSAPP_NUMBER = "5511977074375"; 
+        const PRECO_FESTA = 0.80; 
+        const PRECO_MEDIO = 2.00; 
+
+        const sabores = [
+            { id: 'coxinha', name: 'Coxinha de Frango', icon: '🍗' },
+            { id: 'bolinho_queijo', name: 'Bolinho de Queijo', icon: '🧀' },
+            { id: 'risoles_pq', name: 'Risoles Presunto/Queijo', icon: '🥟' },
+            { id: 'risoles_calabresa', name: 'Risoles de Calabresa', icon: '🥓' },
+            { id: 'enroladinho', name: 'Enroladinho Salsicha', icon: '🌭' },
+            { id: 'bolinho_carne', name: 'Bolinho de Carne', icon: '🧆' }
+        ];
+
+        let carrinho = [];
+
+        function setMinDate() {
+            const today = new Date();
+            today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+            document.getElementById('delivery-date').setAttribute('min', today.toISOString().split('T')[0]);
+        }
+
+        function renderProducts() {
+            const productList = document.getElementById('product-list');
+            sabores.forEach(sabor => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-3xl shadow-lg overflow-hidden border-2 border-gray-100 flex flex-col hover:border-secondary transition-all transform hover:-translate-y-1";
+                card.innerHTML = `
+                    <div class="bg-gray-50 h-32 flex items-center justify-center text-6xl border-b-2 border-gray-100">${sabor.icon}</div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-black text-gray-900 mb-4 uppercase italic">${sabor.name}</h4>
+                        <div class="space-y-4">
+                            <select id="size-${sabor.id}" class="w-full bg-gray-50 border-2 border-gray-100 rounded-lg p-2 font-bold text-gray-700 outline-none focus:border-secondary">
+                                <option value="Festa|${PRECO_FESTA}">Festa (25g) - R$ ${PRECO_FESTA.toFixed(2)}</option>
+                                <option value="Médio|${PRECO_MEDIO}">Médio (50g) - R$ ${PRECO_MEDIO.toFixed(2)}</option>
+                            </select>
+                            <input type="number" id="qty-${sabor.id}" value="50" min="1" class="w-full bg-gray-50 border-2 border-gray-100 rounded-lg p-2 text-center font-black text-primary outline-none focus:border-secondary">
+                            <button onclick="addToCart('${sabor.id}', '${sabor.name}')" class="w-full bg-primary text-white font-black py-3 rounded-xl btn-hover uppercase shadow-md">Adicionar</button>
+                        </div>
+                    </div>
+                `;
+                productList.appendChild(card);
+            });
+        }
+
+        function addToCart(id, name) {
+            const sizeValue = document.getElementById(`size-${id}`).value;
+            const qty = parseInt(document.getElementById(`qty-${id}`).value);
+            const [sizeName, priceStr] = sizeValue.split('|');
+            const price = parseFloat(priceStr);
+
+            const existing = carrinho.find(item => item.id === id && item.size === sizeName);
+            if (existing) { existing.qty += qty; } 
+            else { carrinho.push({ id, name, size: sizeName, price, qty }); }
+            updateCartUI();
+        }
+
+        function removeFromCart(index) {
+            carrinho.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const totalDisplay = document.getElementById('cart-total');
+            const totalItems = carrinho.reduce((sum, i) => sum + i.qty, 0);
+            document.getElementById('cart-count-top').textContent = totalItems;
+            document.getElementById('cart-count-float').textContent = totalItems;
+
+            const floatingBtn = document.getElementById('floating-cart');
+            if(totalItems > 0) {
+                floatingBtn.classList.remove('scale-0');
+                floatingBtn.classList.add('scale-100', 'cart-pulse');
+            } else {
+                floatingBtn.classList.add('scale-0');
+                floatingBtn.classList.remove('cart-pulse');
+            }
+
+            if (carrinho.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 my-4 italic">Carrinho vazio.</p>';
+                totalDisplay.textContent = 'R$ 0,00';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = carrinho.map((item, i) => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `
+                    <div class="flex justify-between items-center mb-3 bg-gray-50 p-3 rounded-lg border-l-4 border-primary">
+                        <div class="text-sm">
+                            <p class="font-black text-gray-900">${item.qty}x ${item.name}</p>
+                            <p class="text-xs text-gray-500">${item.size}</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="font-bold text-primary italic">R$ ${sub.toFixed(2)}</span>
+                            <button onclick="removeFromCart(${i})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-circle-xmark"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            totalDisplay.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function toggleCart() { document.getElementById('cart-modal').classList.toggle('hidden'); }
+
+        function finalizeOrder(event) {
+            event.preventDefault();
+            const name = document.getElementById('customer-name').value;
+            const address = document.getElementById('customer-address').value;
+            const dateStr = document.getElementById('delivery-date').value;
+            const timeStr = document.getElementById('delivery-time').value;
+            
+            let totalQty = 0;
+            let totalVal = 0;
+            carrinho.forEach(item => { totalQty += item.qty; totalVal += (item.price * item.qty); });
+
+            // Lógica de tempo (5 horas)
+            const now = new Date();
+            const deliveryDateTime = new Date(`${dateStr}T${timeStr}`);
+            const diffInMilliseconds = deliveryDateTime - now;
+            const diffInHours = diffInMilliseconds / (1000 * 60 * 60);
+
+            let msg = `🔥 *NOVO PEDIDO - JEKA SALGADOS*\n\n`;
+            msg += `*Cliente:* ${name}\n*Endereço:* ${address}\n*Data:* ${dateStr.split('-').reverse().join('/')}\n*Horário:* ${timeStr}\n\n`;
+            
+            // Regra: Menos de 5 horas e mais de 100 itens
+            if (totalQty > 100 && diffInHours < 5) {
+                msg += `⚠️ *ALERTA DE DISPONIBILIDADE:*\nEntendo que meu pedido é para um prazo curto (menos de 5h) e a quantidade é superior a 100 itens. Estou ciente de que pode não haver disponibilidade total imediata.\n\n`;
+            } else if (totalQty > 200 && dateStr === now.toISOString().split('T')[0]) {
+                msg += `⚠️ *AVISO:* Pedido grande para hoje. Sujeito a confirmação.\n\n`;
+            }
+
+            msg += `*ITENS DO PEDIDO:*\n`;
+            carrinho.forEach(item => msg += `• ${item.qty}x ${item.name} (${item.size})\n`);
+            msg += `\n*TOTAL ESTIMADO: R$ ${totalVal.toFixed(2).replace('.', ',')}*`;
+
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        setMinDate();
+        renderProducts();
+    </script>
+</body>
+</html>
